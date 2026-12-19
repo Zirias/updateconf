@@ -161,17 +161,36 @@ static void reportMissing(FILE *f, Variables *vars)
     }
 }
 
+static void usage(const char *nm)
+{
+    if (!nm || !*nm) nm = "updateconf";
+    fprintf(stderr, "Usage: %s <sample.conf> <old.conf>\n", nm);
+}
+
 int main(int argc, char **argv)
 {
-    if (argc < 3) return EXIT_FAILURE;
+    if (argc != 3)
+    {
+	usage(argv[0]);
+	return EXIT_FAILURE;
+    }
+
     FILE *orig = 0;
     FILE *sample = 0;
     int rc = EXIT_FAILURE;
 
     sample = fopen(argv[1], "r");
-    if (!sample) goto done;
+    if (!sample)
+    {
+	fprintf(stderr, "Cannot open `%s' for reading.\n", argv[1]);
+	goto done;
+    }
     orig = fopen(argv[2], "r");
-    if (!orig) goto done;
+    if (!orig)
+    {
+	fprintf(stderr, "Cannot open `%s' for reading.\n", argv[2]);
+	goto done;
+    }
 
     Variables *vars = parseVariables(orig);
     CfgFile *cfg = readCfgFile(sample);
@@ -182,8 +201,7 @@ int main(int argc, char **argv)
     rc = EXIT_SUCCESS;
 
 done:
-    fclose(sample);
-    fclose(orig);
+    if (sample) fclose(sample);
+    if (orig) fclose(orig);
     return rc;
 }
-
